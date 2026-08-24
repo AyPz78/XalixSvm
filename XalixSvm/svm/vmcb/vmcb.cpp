@@ -25,6 +25,12 @@ extern "C" void getsidt(KDESCRIPTOR* descriptor);
 
 
 
+SEGMENT_DESCRIPTOR* GetSegDescriptor(USHORT selector,uintptr_t base)
+{
+	int index = selector >> 3;
+	return (SEGMENT_DESCRIPTOR*)(base + (index * 8));
+}
+
 
 void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context)
 {
@@ -39,13 +45,6 @@ void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context)
 	//Extended Feature Enable Register
 	vmcb_save->Efer = __readmsr(IA32_MSR_EFER);
 
-
-	//Segments
-	//vmcb_save->
-
-
-
-
 	//Descriptor table
 	KDESCRIPTOR gdtr = {};
 	KDESCRIPTOR idtr = {};
@@ -55,6 +54,21 @@ void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context)
 	vmcb_save->GdtrLimit = gdtr.Limit;
 	vmcb_save->IdtrBase = (UINT64)gdtr.Base;
 	vmcb_save->IdtrLimit = idtr.Limit;
+
+	//Segments
+	auto SegCs = GetSegDescriptor(context->SegCs,(UINT64)gdtr.Base);
+	vmcb_save->CsSelector = context->SegCs;
+	//vmcb_save->CsBase = SegCs->Fields.BaseHigh << 16 | SegCs->Fields.BaseLow >> 12
+	auto SegDs = GetSegDescriptor(context->SegEs,(UINT64)gdtr.Base);
+	vmcb_save->DsSelector = context->SegDs;
+	auto SegFs = GetSegDescriptor(context->SegFs,(UINT64)gdtr.Base);
+	vmcb_save->FsSelector = context->SegFs;
+	auto SegGs = GetSegDescriptor(context->SegGs,(UINT64)gdtr.Base);
+	vmcb_save->GsSelector = context->SegGs;
+	auto SegSs = GetSegDescriptor(context->SegSs,(UINT64)gdtr.Base);
+	vmcb_save->SsSelector = context->SegSs;
+
+
 
 	//control register
 	vmcb_save->Cr0 = __readcr0();

@@ -8,4 +8,6 @@ namespace SVM
         USHORT Limit;                                                           //0x6
         PVOID Base;                                                             //0x8
     } KDESCRIPTOR, * PKDESCRIPTOR;
+
+
 }
