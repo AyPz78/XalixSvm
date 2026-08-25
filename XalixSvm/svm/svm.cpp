@@ -1,4 +1,7 @@
 #include "svm.h"
+
+extern "C" void RunVm(UINT64 vmcb_pa);
+
 extern "C" NTSYSAPI VOID RtlCaptureContext(
 	PCONTEXT ContextRecord
 );
@@ -98,7 +101,10 @@ void svm::VirtualizeCpu()
 		GlobalAllocation::HostSaveArea[i] = MmAllocateContiguousMemory(PAGE_SIZE_4KB, maxPhys);
 		log("[ALLOC]  HostSaveArea Addr %p \n", GlobalAllocation::HostSaveArea[i]);
 
-		if (GlobalAllocation::HostSaveArea[i] == NULL || GlobalAllocation::VmcbAddr[i] == NULL)
+		GlobalAllocation::MsrPermissionMap[i] = MmAllocateContiguousMemory(SVM_MSR_PERMISSIONS_MAP_SIZE, maxPhys);
+		log("[ALLOC]  MsrPermissionMap Addr %p \n", GlobalAllocation::MsrPermissionMap[i]);
+
+		if (GlobalAllocation::HostSaveArea[i] == NULL || GlobalAllocation::VmcbAddr[i] == NULL || GlobalAllocation::MsrPermissionMap[i] == NULL)
 		{
 			KeRevertToUserGroupAffinityThread(&old_affinity);
 			continue;
@@ -107,6 +113,7 @@ void svm::VirtualizeCpu()
 		//Set to zero all bytes to avoid issue for random bytes
 		RtlZeroMemory(GlobalAllocation::VmcbAddr[i], PAGE_SIZE_4KB);
 		RtlZeroMemory(GlobalAllocation::HostSaveArea[i], PAGE_SIZE_4KB);
+		RtlZeroMemory(GlobalAllocation::MsrPermissionMap[i], SVM_MSR_PERMISSIONS_MAP_SIZE);//8kb so 2 pages
 		
 		//the return addr of the allocation is a virtual address and we need to give a physical addr to the MSR VM_HSAVE_PA (0xC0010117)
 		PHYSICAL_ADDRESS PhyHvStateAddr = MmGetPhysicalAddress(GlobalAllocation::HostSaveArea[i]);
@@ -125,9 +132,9 @@ void svm::VirtualizeCpu()
 	
 
 	
-
-		instance_vmcb.Vmcb((PVMCB)GlobalAllocation::VmcbAddr[i],&context);
-
+		instance_vmcb.Vmcb((PVMCB)GlobalAllocation::VmcbAddr[i],&context,i);
+		RunVm(MmGetPhysicalAddress(GlobalAllocation::VmcbAddr[i]).QuadPart);
+	
 	
 
 		//Return to the original cpu

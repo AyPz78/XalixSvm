@@ -1,6 +1,13 @@
 #pragma once
 #include "../includes.h"
 
+namespace GlobalAllocation
+{
+	inline PVOID VmcbAddr[10];
+	inline PVOID HostSaveArea[10];
+	inline PVOID MsrPermissionMap[10];
+}
+
 class svm
 {
 public:
