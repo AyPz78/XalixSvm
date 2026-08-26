@@ -33,6 +33,9 @@
     <ClCompile Include="svm\vmcb\vmcb.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="svm\handler\handler.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Defines\SVM_ControlArea.h">
@@ -59,10 +62,13 @@
     <ClInclude Include="Defines\SVM_Descriptor.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="svm\handler\handler.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Midl Include="svm\svm.asm">
+    <MASM Include="svm\svm64.asm">
       <Filter>Source Files</Filter>
-    </Midl>
+    </MASM>
   </ItemGroup>
 </Project>

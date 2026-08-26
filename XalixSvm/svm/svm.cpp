@@ -1,6 +1,6 @@
 #include "svm.h"
 
-extern "C" void RunVm(UINT64 vmcb_pa);
+extern "C" void RunVm(PVMCB vmcb_va,UINT64 vmcb_pa);
 
 extern "C" NTSYSAPI VOID RtlCaptureContext(
 	PCONTEXT ContextRecord
@@ -131,9 +131,9 @@ void svm::VirtualizeCpu()
 
 	
 
-	
+		//easiest way is to call it in RunVm
 		instance_vmcb.Vmcb((PVMCB)GlobalAllocation::VmcbAddr[i],&context,i);
-		RunVm(MmGetPhysicalAddress(GlobalAllocation::VmcbAddr[i]).QuadPart);
+		RunVm((PVMCB)GlobalAllocation::VmcbAddr[i], MmGetPhysicalAddress(GlobalAllocation::VmcbAddr[i]).QuadPart);
 	
 	
 

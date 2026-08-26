@@ -15,3 +15,4 @@ using namespace SVM;
 
 #include "svm/vmcb/vmcb.h"
 #include "svm/svm.h"
+#include "svm/handler/handler.h"

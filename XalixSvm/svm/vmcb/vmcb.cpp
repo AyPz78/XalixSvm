@@ -37,13 +37,15 @@ SEGMENT_DESCRIPTOR* GetSegDescriptor(USHORT selector,uintptr_t base)
 void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context,ULONG cpu_index)
 {
 	PVMCB_CONTROL_AREA vmcb_control = &ptr_vmcb->ControlArea;
-
+	log("[VMCB In vmcb]");
 	
 	
 	vmcb_control->GuestAsid = 1;
 	vmcb_control->MsrpmBasePa = MmGetPhysicalAddress(GlobalAllocation::MsrPermissionMap[cpu_index]).QuadPart;//Disable Msr interception, all is writen in page of 8kb
 	vmcb_control->InterceptMisc1 = SVM_INTERCEPT_MISC1_CPUID;//(1 << 18)
 	vmcb_control->InterceptMisc2 = SVM_INTERCEPT_MISC2_VMRUN;//(1 << 0)
+	vmcb_control->EventInj = 13 | 3 << 8 | 1 << 11 | 1 << 31;//That will be useful for to exec a #GP to avoid guest make a try virtualization  
+	//vmcb_control->IopmBasePa = (1 << 0);
 
 	//Perf issue
 	//vmcb_control->TlbControl = 1;
@@ -158,7 +160,7 @@ void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context,ULONG cpu_index)
 	vmcb_save->Cr4 = __readcr4();
 
 	//register
-	vmcb_save->Rax = context->Rax;//a revoir
+	vmcb_save->Rax = context->Rax;
 	vmcb_save->Rsp = context->Rsp;
 	vmcb_save->Rip = context->Rip;
 
@@ -182,9 +184,9 @@ void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context,ULONG cpu_index)
 	vmcb_save->KernelGsBase = __readmsr(0xC0000102);
 
 	//NPT need to be save if npt is enable
-	vmcb_save->GPat= __readmsr(0x277);
+	vmcb_save->GPat = __readmsr(0x277);
 
-	//Because we run in ring 0 CPL = Current Privilege Level
+	//Because we run in ring 0 CPL = Current Privilege Level so our is 0
 	vmcb_save->Cpl = 0;
 
 

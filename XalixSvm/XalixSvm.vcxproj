@@ -118,6 +118,7 @@
     <FilesToPackage Include="$(TargetPath)" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="svm\handler\handler.cpp" />
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="svm\svm.cpp" />
     <ClCompile Include="svm\vmcb\vmcb.cpp" />
@@ -128,6 +129,7 @@
     <ClInclude Include="Defines\SVM_NestedPaging.h" />
     <ClInclude Include="Defines\SVM_Platform.h" />
     <ClInclude Include="Defines\SVM_ProcessorData.h" />
+    <ClInclude Include="svm\handler\handler.h" />
     <ClInclude Include="includes.h" />
     <ClInclude Include="svm\svm.h" />
     <ClInclude Include="svm\vmcb\vmcb.h" />
