@@ -37,7 +37,7 @@ SEGMENT_DESCRIPTOR* GetSegDescriptor(USHORT selector,uintptr_t base)
 void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context,ULONG cpu_index)
 {
 	PVMCB_CONTROL_AREA vmcb_control = &ptr_vmcb->ControlArea;
-	log("[VMCB] In vmcb \n");
+	//log("[VMCB] In vmcb \n");
 	
 	
 	vmcb_control->GuestAsid = 1;

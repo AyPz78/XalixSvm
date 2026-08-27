@@ -51,7 +51,8 @@ RunVm PROC
   push r13
   push r14
   push r15
- 
+  mov rax, [rsp + 78h]     ; return addr RunVm
+  mov [rcx + 578h], rax    ; write in rip
   mov rax,rdx	; rdx is the physical address
 
   clgi ; GIF need to be disable to avoid atomic  interruption issue 
