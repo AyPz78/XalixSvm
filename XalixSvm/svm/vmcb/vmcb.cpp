@@ -37,14 +37,13 @@ SEGMENT_DESCRIPTOR* GetSegDescriptor(USHORT selector,uintptr_t base)
 void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context,ULONG cpu_index)
 {
 	PVMCB_CONTROL_AREA vmcb_control = &ptr_vmcb->ControlArea;
-	log("[VMCB In vmcb]");
+	log("[VMCB] In vmcb \n");
 	
 	
 	vmcb_control->GuestAsid = 1;
 	vmcb_control->MsrpmBasePa = MmGetPhysicalAddress(GlobalAllocation::MsrPermissionMap[cpu_index]).QuadPart;//Disable Msr interception, all is writen in page of 8kb
 	vmcb_control->InterceptMisc1 = SVM_INTERCEPT_MISC1_CPUID;//(1 << 18)
 	vmcb_control->InterceptMisc2 = SVM_INTERCEPT_MISC2_VMRUN;//(1 << 0)
-	vmcb_control->EventInj = 13 | 3 << 8 | 1 << 11 | 1 << 31;//That will be useful for to exec a #GP to avoid guest make a try virtualization  
 	//vmcb_control->IopmBasePa = (1 << 0);
 
 	//Perf issue

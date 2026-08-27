@@ -7,12 +7,16 @@ extern "C"  bool  AsmHandleVmExit(PVMCB vmcb, UINT64 vmcb_pa)
 
 bool  handler::HandleVmExit(PVMCB vmcb, UINT64 vmcb_pa)
 {
+	log("[VMEXIT] exitcode %p rip %p \n",vmcb->ControlArea.ExitCode,vmcb->StateSaveArea.Rip);
+	static ULONG count = 0;
+	count++;
+	if (count > 10000) return true; // dévirtualiser
 	auto exit_code = vmcb->ControlArea.ExitCode;//The code we intercept in our case CPUID 
-	auto rip = vmcb->StateSaveArea.Rip;//Can be useful
+	auto rip = vmcb->StateSaveArea.Rip;//rip need to be set after vmexit except for vmrun
 	if (exit_code == VMEXIT_VMRUN)
 	{
-		vmcb->ControlArea.EventInj = 13 | 3 << 8 | 1 << 11 | 1 << 31;
-
+		vmcb->ControlArea.EventInj = 13 | 3 << 8 | 1 << 11 | 1 << 31;//inject #gp 
+		// No need to advance rip the execption will do it
 	}
 	if (exit_code == VMEXIT_CPUID)//0x72
 	{
@@ -24,9 +28,12 @@ bool  handler::HandleVmExit(PVMCB vmcb, UINT64 vmcb_pa)
 		}
 	/*	int info[4];
 		__cpuid(info, magic);*/
-		
-		vmcb->StateSaveArea.Rip = vmcb->ControlArea.NRip;//Nrip = rip + 2 cpu will do the job for the size
+
 	}
+
+	vmcb->StateSaveArea.Rip = rip + 2;
+
+	//__svm_vmrun(vmcb_pa);
 
 	return false;
 }

@@ -125,15 +125,16 @@ void svm::VirtualizeCpu()
 		//Get Context for the VMCB
 		CONTEXT context;
 		RtlCaptureContext(&context);
-		log("[CONTEXT] context %p \n", context.Rcx);//Test rcx of the current thread...
+		log("[CONTEXT] context %p \n", context.Rcx);
 
 	
 
 	
 
-		//easiest way is to call it in RunVm
 		instance_vmcb.Vmcb((PVMCB)GlobalAllocation::VmcbAddr[i],&context,i);
-		RunVm((PVMCB)GlobalAllocation::VmcbAddr[i], MmGetPhysicalAddress(GlobalAllocation::VmcbAddr[i]).QuadPart);
+		auto pa = MmGetPhysicalAddress(GlobalAllocation::VmcbAddr[i]).QuadPart;
+		log("[SVM] vmcb_pa %p\n", pa);
+		RunVm((PVMCB)GlobalAllocation::VmcbAddr[i], pa);
 	
 	
 
