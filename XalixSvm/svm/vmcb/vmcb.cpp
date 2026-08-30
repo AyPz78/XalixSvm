@@ -37,7 +37,7 @@ SEGMENT_DESCRIPTOR* GetSegDescriptor(USHORT selector,uintptr_t base)
 void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context,ULONG cpu_index)
 {
 	PVMCB_CONTROL_AREA vmcb_control = &ptr_vmcb->ControlArea;
-	//log("[VMCB] In vmcb \n");
+	log("[VMCB] In vmcb \n");
 	
 	
 	vmcb_control->GuestAsid = 1;
@@ -50,9 +50,6 @@ void vmcb::Vmcb(PVMCB ptr_vmcb, PCONTEXT context,ULONG cpu_index)
 	//vmcb_control->TlbControl = 1;
 	//vmcb_control->InterceptCrRead = (1UL << 2) | (1UL << 3) | (1UL << 4) | (1UL << 0);
 	//vmcb_control->InterceptCrWrite = (1UL << 2) | SVM_INTERCEPT_CR_WRITES_CR3 | (1UL << 4) | (1UL << 0);
-
-	
-
 
 
 	PVMCB_STATE_SAVE_AREA vmcb_save = &ptr_vmcb->StateSaveArea;
